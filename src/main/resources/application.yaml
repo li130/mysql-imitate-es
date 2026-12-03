@@ -1,0 +1,63 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: mysql-imitate-es
+  datasource:
+    url: jdbc:h2:file:./data/mysql-imitate-es;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/h2/schema.sql
+      continue-on-error: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+logging:
+  level:
+    com.wuuees.pea.mapper: debug
+
+app:
+  analyzer:
+    max-term-length: 64
+    drop-single-cjk-char: true
+    extra-stopwords:
+      - 我们
+      - 你们
+      - 他们
+  search:
+    k1: 1.2
+    b: 0.75
+    title-weight: 3.0
+    content-weight: 1.0
+    # 30 表示只搜索和统计最近 30 天；设为 0 使用全量文章
+    recent-days: 30
+    # global_stats 是缓存，按需刷新，不做逐篇累加
+    stats-cache-minutes: 5
+    stats-refresh-cron: "0 0 3 * * ?"
+    max-page-size: 100
+    max-query-terms: 16
+    max-expanded-terms: 64
+    snippet-length: 240
+    fuzzy-enabled: true
+    fuzzy-max-edits: 2
+    fuzzy-min-term-length: 3
+    fuzzy-prefix-length: 1
+    fuzzy-max-candidates: 20
+    fuzzy-dictionary-limit: 50000
+    synonym-groups:
+      - "jvm,java,虚拟机"
+      - "全文检索,搜索"
+      - "mysql,数据库"

@@ -1,0 +1,38 @@
+-- MySQL 8 生产库建表脚本。
+-- 建议先在数据库中创建库：CREATE DATABASE mysql_imitate_es DEFAULT CHARACTER SET utf8mb4;
+
+CREATE TABLE IF NOT EXISTS articles (
+    id VARCHAR(36) PRIMARY KEY COMMENT '文章 UUID',
+    title VARCHAR(255) DEFAULT NULL COMMENT '标题',
+    content MEDIUMTEXT COMMENT '正文',
+    created_at DATETIME NOT NULL COMMENT '发布时间',
+    updated_at DATETIME NOT NULL COMMENT '更新时间',
+    KEY idx_articles_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS article_inverted_index (
+    id VARCHAR(36) PRIMARY KEY COMMENT '倒排记录 UUID',
+    term VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '归一化后的词项',
+    article_id VARCHAR(36) NOT NULL COMMENT '文章 ID',
+    field TINYINT NOT NULL DEFAULT 1 COMMENT '1=标题 2=正文',
+    term_freq INT NOT NULL DEFAULT 1 COMMENT '字段内词频',
+    positions TEXT DEFAULT NULL COMMENT '词位置 JSON 数组，例如 [0,3,7]',
+    UNIQUE KEY uk_term_article_field (term, article_id, field),
+    KEY idx_article_field (article_id, field),
+    KEY idx_term_field (term, field)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS article_stats (
+    article_id VARCHAR(36) NOT NULL COMMENT '文章 ID',
+    field TINYINT NOT NULL COMMENT '1=标题 2=正文',
+    doc_length INT NOT NULL COMMENT '字段 token 总数',
+    PRIMARY KEY (article_id, field),
+    KEY idx_field_len (field, doc_length)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS global_stats (
+    field TINYINT PRIMARY KEY COMMENT '1=标题 2=正文',
+    total_docs BIGINT NOT NULL COMMENT '窗口内文档数 N',
+    sum_doc_len BIGINT NOT NULL COMMENT '窗口内文档长度和',
+    avg_doc_len DOUBLE NOT NULL COMMENT '平均文档长度 avgdl'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

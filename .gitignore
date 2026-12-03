@@ -1,0 +1,22 @@
+# Maven
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Local H2 database
+data/
+*.mv.db
+*.trace.db
+
+# Generated design assets
+vibe_images/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
